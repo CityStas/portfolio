@@ -173,41 +173,16 @@ window.PROJECTS = [
   // карточек: ОРФ AI взял бывшие 7 Dubbed (wide: true), Dubbed взял 5; Bubble
   // Peaks 3D взял бывшие 7 LILCRAFT (wide: true), LILCRAFT - 5. Флаг у левой
   // карточки пары - штатный механизм applyFilter, сумма 5+7 не меняется.
+  // 2026-12-15: HC AI и Amalia поменяны местами по просьбе автора: верхний
+  // ряд теперь открывает Amalia, HC AI идёт вторым (обе по-прежнему 6/6).
   // 2026-12-14: Bubble Peaks 3D и LILCRAFT 3D скрыты из сетки по просьбе
   // автора (блоки закомментированы ниже, не удалены; сами страницы
   // /games/bubblepeaks/ и /games/lilcraft/ не тронуты). В полной сетке теперь
   // 7 карточек: 3 пары (6/6, 5/7, 6/6) и БАЗА Скейтборды одиночкой со span 7
   // в хвосте. Фильтр «Игры» держит один DedSpace 2D, чипы не пропадают.
 
-  {
-    title: 'HC AI',
-    kind: 'AI-продукт',
-    desc: 'Локальный мультимодальный ИИ-агент для Windows: чат, генерация изображений, vision, upscale, 3D. Оптимизировано под 8GB VRAM.\n\n*В репозитории только код: модели (text-image-vision ~13 ГБ, 3D ~40 ГБ) качаются скриптами по README.',
-    tags: ['Electron', 'React', 'GGUF', 'Vulkan', 'stable-diffusion.cpp', 'Vision'],
-    year: '2026',
-    status: 'live',
-    // На карточке - кадр генерации: по нему сразу видно, что приложение делает.
-    // В просмотре открывается кадр приложения (shotOpen), а полоска снизу идёт
-    // от «пустого» экрана через интерфейс к клипу с 3D-моделью.
-    // 2026-10-09: вторая демонстрация - робот. Превью карточки - кадр его
-    // генерации, новые кадры и клип стоят перед старыми, «пустой» экран
-    // остаётся первым.
-    shot: 'assets/img/projects/hcai-robo-pre.webp',
-    shotOpen: 1,
-    shots: [
-      'assets/img/projects/hcai-splash.webp',
-      'assets/img/projects/hcai-robo.webp',
-      { clip: 'assets/media/hcai-robo.mp4', webm: 'assets/media/hcai-robo.webm',
-        poster: 'assets/img/projects/hcai-robo.webp' },
-      'assets/img/projects/hcai-app.webp',
-      { clip: 'assets/media/hcai.mp4', webm: 'assets/media/hcai.webm',
-        poster: 'assets/img/projects/hcai-app.webp' }
-    ],
-    links: { repo: 'https://github.com/CityStas/hc_local_ai_image_3D' }
-    
-  },
-
-  // 2026-11-15: Amalia стоит сразу за HC AI и делит с ним верхний ряд - пару
+  // 2026-12-15: Amalia стоит перед HC AI (поменяны местами по просьбе автора)
+  // и делит с ним верхний ряд - пару
   // 6/6, где обе карточки равны. До этого открывала второй ряд в паре с Dubbed,
   // и та пара держалась флагом wide: левая карточка брала 7 колонок, сосед - 5.
   // В ряду 6/6 флаг не срабатывает (applyFilter включает его только для пары
@@ -246,6 +221,34 @@ window.PROJECTS = [
       // поставить запятую после demoLabel.
       // repo: 'https://github.com/CityStas/saldo'
     }
+  },
+
+  {
+    title: 'HC AI',
+    kind: 'AI-продукт',
+    desc: 'Локальный мультимодальный ИИ-агент для Windows: чат, генерация изображений, vision, upscale, 3D. Оптимизировано под 8GB VRAM.\n\n*В репозитории только код: модели (text-image-vision ~13 ГБ, 3D ~40 ГБ) качаются скриптами по README.',
+    tags: ['Electron', 'React', 'GGUF', 'Vulkan', 'stable-diffusion.cpp', 'Vision'],
+    year: '2026',
+    status: 'live',
+    // На карточке - кадр генерации: по нему сразу видно, что приложение делает.
+    // В просмотре открывается кадр приложения (shotOpen), а полоска снизу идёт
+    // от «пустого» экрана через интерфейс к клипу с 3D-моделью.
+    // 2026-10-09: вторая демонстрация - робот. Превью карточки - кадр его
+    // генерации, новые кадры и клип стоят перед старыми, «пустой» экран
+    // остаётся первым.
+    shot: 'assets/img/projects/hcai-robo-pre.webp',
+    shotOpen: 1,
+    shots: [
+      'assets/img/projects/hcai-splash.webp',
+      'assets/img/projects/hcai-robo.webp',
+      { clip: 'assets/media/hcai-robo.mp4', webm: 'assets/media/hcai-robo.webm',
+        poster: 'assets/img/projects/hcai-robo.webp' },
+      'assets/img/projects/hcai-app.webp',
+      { clip: 'assets/media/hcai.mp4', webm: 'assets/media/hcai.webm',
+        poster: 'assets/img/projects/hcai-app.webp' }
+    ],
+    links: { repo: 'https://github.com/CityStas/hc_local_ai_image_3D' }
+    
   },
 
   // 2026-11-15: ОРФ AI стоит третьим, сразу за Amalia, и открывает второй ряд
