@@ -332,8 +332,9 @@ window.PROJECTS = [
   // раньше - вторым, сразу за HC AI. В середине он по делу: MCP, RAG и harness
   // ищут в AI-инженере, а оба AI-флагмана (HC AI и Amalia) остаются наверху.
   // 2026-12-15: блок переименован в «3GR Master» по просьбе автора. Файл
-  // превью (3gs-lineup.webp) и адрес репозитория (CityStas/3gs_master) не
-  // менялись - переименована только подпись карточки.
+  // превью (3gs-lineup.webp) не менялся.
+  // 2026-12-15: ссылка на репозиторий обновлена - CityStas/3gs_master ->
+  // CityStas/3GR-Master (репозиторий переименован).
   {
     title: '3GR Master',
     // Подпись - «Инструмент», в «AI-проекты» карточка попадает через themes:
@@ -353,7 +354,7 @@ window.PROJECTS = [
     // интерфейса здесь хуже: среда состоит из консольных лаунчеров и MCP,
     // смотреть нечего.
     shot: 'assets/img/projects/3gs-lineup.webp',
-    links: { repo: 'https://github.com/CityStas/3gs_master' }
+    links: { repo: 'https://github.com/CityStas/3GR-Master' }
   },
 
   {
