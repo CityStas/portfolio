@@ -125,7 +125,9 @@ const chips = q('#filters .fchip');
 check('чипов-фильтров (+ «Все»)', chips.length, themes.length + 1);
 check('первый чип — «Все»', chips[0] && chips[0].textContent, 'Все');
 check('«Все» включён по умолчанию', chips[0] && chips[0].classList.contains('is-on'), true);
-check('по умолчанию видны все карточки', q('#grid .card').filter(c => !c.hidden).length, P.length);
+// hiddenInAll: карточка не на главной сетке «Все», а только в своём чипе.
+const inAll = P.filter(p => !p.hiddenInAll).length;
+check('по умолчанию видны все карточки', q('#grid .card').filter(c => !c.hidden).length, inAll);
 
 // Сетка — 12 колонок, ширину карточки (data-span) расставляет applyFilter по
 // номеру среди видимых: пары (6,6) и (5,7) чередуются. Проверяем сумму ряда, а
@@ -134,6 +136,7 @@ check('по умолчанию видны все карточки', q('#grid .ca
 // Флаг wide половины пары меняет местами, но не сумму — поэтому отдельно
 // смотрим, что помеченная карточка не уже своей соседки.
 const visCards = q('#grid .card').filter(c => !c.hidden);
+const visP = P.filter(p => !p.hiddenInAll);
 const spanOf = c => +c.getAttribute('data-span');
 const rowSums = [];
 let run = 0;
@@ -141,7 +144,7 @@ visCards.forEach(c => { run += spanOf(c); if (run >= 12) { rowSums.push(run); ru
 check('ряды сетки набраны по 12 колонок', rowSums.every(r => r === 12), true);
 const wideBad = [];
 for (let i = 0; i + 1 < visCards.length; i += 2) {
-  const a = P[i], b = P[i + 1];
+  const a = visP[i], b = visP[i + 1];
   if (a && a.wide && !(b && b.wide) && spanOf(visCards[i]) < spanOf(visCards[i + 1])) {
     wideBad.push(a.title);
   }
@@ -167,13 +170,25 @@ check('фильтр: видны только карточки темы',
 check('фильтр: выбранный чип помечен', tChip.getAttribute('aria-pressed'), 'true');
 check('фильтр: «Все» снят', chips[0].getAttribute('aria-pressed'), 'false');
 click(chips[0]);
-check('фильтр сброшен: видны все карточки', q('#grid .card').filter(c => !c.hidden).length, P.length);
+check('фильтр сброшен: видны все карточки', q('#grid .card').filter(c => !c.hidden).length, inAll);
 
 // Порядок чипов задан списком THEME_ORDER в данных, а не порядком карточек:
 // флагман переезжает наверх, а «AI-проекты» обязаны остаться первым чипом.
 // Литерал здесь намеренно — это решение о продукте, а не производная от данных.
 check('порядок чипов', chips.map(c => c.textContent).join(' / '),
   'Все / AI-проекты / Игры / Сайты / Инструменты');
+
+// hiddenInAll: скрытые с главной игры обязаны быть видны в чипе «Игры».
+const gamesChip = chipOf('Игра');
+click(gamesChip);
+const gamesSeen = q('#grid .card').filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim());
+const gamesExpected = P.filter(p => themesOfP(p).indexOf('Игра') !== -1).length;
+check('чип «Игры»: видны все карточки темы', gamesSeen.length, gamesExpected);
+P.filter(p => p.hiddenInAll).forEach(p => {
+  check('«' + p.title + '» виден в «Игры» и скрыт на главной',
+    gamesSeen.indexOf(p.title) !== -1, true);
+});
+click(chips[0]);
 
 // Мультитема: проект из themes[] обязан находиться в каждом своём чипе.
 // VDIE из мультитемы ушёл (стал чистым «Инструментом»), ModelLab скрыт

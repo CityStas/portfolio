@@ -1,0 +1,5 @@
+/* Страница /games/ - срез проектов из чипа «Игры». Базовые стили - style.css. */
+.hero--games .hero__grid{padding-top:132px;padding-bottom:64px}
+.games-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);transition:color .3s}
+.games-back:hover{color:var(--acid)}
+@media(max-width:560px){.hero--games .hero__grid{padding-top:96px;padding-bottom:44px}.games-back{margin-bottom:20px}}

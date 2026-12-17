@@ -79,6 +79,8 @@ function check(name, got, expected) {
     const data = await page.evaluate(() => ({
       role: window.SITE.role,
       count: window.PROJECTS.length,
+      // Карточки, видимые в «Все»: hiddenInAll живут только в своём чипе.
+      visible: window.PROJECTS.filter(p => !p.hiddenInAll).length,
       // Только проекты с демо-ссылкой: главная кнопка есть лишь у них, и список
       // подписей должен совпадать с тем, что реально нашлось на странице.
       labels: window.PROJECTS.filter(p => (p.links || {}).demo).map(p => (p.links || {}).demoLabel || null)
@@ -263,7 +265,7 @@ function check(name, got, expected) {
 
     await page.evaluate(() => window.scrollTo(0, 0));
     check('чипов-фильтров (+ «Все»)', await page.locator('#filters .fchip').count(), themes.length + 1);
-    check('видны все карточки', await page.locator('#grid .card:visible').count(), data.count);
+    check('видны все карточки', await page.locator('#grid .card:visible').count(), data.visible);
 
     // Порядок чипов фиксирован списком THEME_ORDER в данных, а не порядком
     // карточек. Проверяем литералом: это решение о продукте, а не производная
@@ -316,7 +318,19 @@ function check(name, got, expected) {
     await page.locator('#filters .fchip').first().click();
     await page.waitForTimeout(300);
     check('сброс фильтра показывает все карточки',
-          await page.locator('#grid .card:visible').count(), data.count);
+          await page.locator('#grid .card:visible').count(), data.visible);
+
+    // hiddenInAll: карточки скрыты с главной, но видны в своём чипе.
+    await page.locator('#filters .fchip', { hasText: 'Игры' }).click();
+    await page.waitForTimeout(250);
+    const gamesSeen = await page.evaluate(() => Array.from(document.querySelectorAll('#grid .card'))
+      .filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim()));
+    const hiddenGames = await page.evaluate(() => window.PROJECTS.filter(p => p.hiddenInAll).map(p => p.title));
+    for (const t of hiddenGames) {
+      check('«' + t + '» виден в «Игры»', gamesSeen.indexOf(t) !== -1, true);
+    }
+    await page.locator('#filters .fchip').first().click();
+    await page.waitForTimeout(250);
 
     // Контакты перенесены в «О себе» как текст. Секции #contact больше нет.
     check('секции #contact нет', await page.locator('#contact').count(), 0);

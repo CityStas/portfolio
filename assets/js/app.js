@@ -5,7 +5,40 @@
   'use strict';
 
   var S = window.SITE || {};
-  var P = window.PROJECTS || [];
+  // Отдельная страница-срез (например /games/): window.PAGE_THEME задаёт тему,
+  // и на страницу попадают только проекты с этой темой (kind или themes[]).
+  // Фильтры на такой странице не рисуются - фильтровать нечего.
+  var PAGE_THEME = window.PAGE_THEME || '';
+  var P = (window.PROJECTS || []).slice();
+  if (PAGE_THEME) {
+    // Пути к превью в данных - от корня сайта ('assets/...'). На странице-срезе
+    // вида /games/ они разрешались бы в /games/assets/... и давали битые кадры,
+    // поэтому относительные пути получают префикс до корня ('../').
+    var fixAsset = function (u) {
+      return (u && !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(u)) ? '../' + u : u;
+    };
+    P = P.filter(function (p) {
+      var ts = (p.themes && p.themes.length) ? p.themes : (p.kind ? [p.kind] : []);
+      return ts.indexOf(PAGE_THEME) !== -1;
+    }).map(function (p) {
+      var q = {};
+      Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+      ['shot', 'clip', 'clipWebm', 'clipPoster'].forEach(function (k) {
+        if (q[k]) q[k] = fixAsset(q[k]);
+      });
+      if (q.shots) q.shots = q.shots.map(function (s) {
+        if (typeof s === 'string') return fixAsset(s);
+        if (s && typeof s === 'object') {
+          var o = {};
+          Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+          ['clip', 'webm', 'poster'].forEach(function (k) { if (o[k]) o[k] = fixAsset(o[k]); });
+          return o;
+        }
+        return s;
+      });
+      return q;
+    });
+  }
 
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -422,8 +455,11 @@
     return p.kind ? [p.kind] : [];
   }
 
+  // hiddenInAll: карточка живёт только в своём чипе-теме и не показывается
+  // на главной сетке «Все». В самом чипе она участвует в раскладке как обычно.
   function matches(p) {
-    if (activeTheme === ALL) return true;
+    if (PAGE_THEME) return true;   // на странице-срезе показаны все её проекты
+    if (activeTheme === ALL) return !p.hiddenInAll;
     return themesOf(p).indexOf(activeTheme) !== -1;
   }
 
@@ -509,6 +545,7 @@
   function renderFilters() {
     var box = $('#filters');
     if (!box) return;
+    if (PAGE_THEME) { box.hidden = true; return; }
     var list = themeList();
     // Один тип проектов - фильтровать нечего: ряд чипов только займёт строку.
     if (list.length < 2) { box.hidden = true; return; }
