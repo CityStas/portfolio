@@ -79,7 +79,7 @@
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.4 5.3 3.4 8.5S14.2 18.1 12 20.5c-2.2-2.4-3.4-5.3-3.4-8.5S9.8 5.9 12 3.5z"/>',
     zoom: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6M11 8.5v5M8.5 11h5"/>',
     code: '<path d="m9 18-6-6 6-6M15 6l6 6-6 6"/>',
-    tg:   '<path d="m21 4-3 16-6-4.5L21 4z"/><path d="M12 15.5 9 19v-4l9-11"/>',
+    tg:   '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     // ВК нарисован литерами, а не фирменным знаком: остальные иконки набора
     // тоже контурные (GitHub, Telegram, почта), заливка выбивалась бы из ряда.
     vk:   '<path d="M2.5 7 7 17l4.5-10M14.5 7v10M14.5 12l6-5M14.5 12l6 5"/>',
@@ -94,6 +94,12 @@
     $$('[data-site]').forEach(function (n) {
       var v = S[n.getAttribute('data-site')];
       if (v) n.textContent = v;
+    });
+    // Ссылки из данных: иконка Telegram в шапке ведёт туда же, куда ссылка
+    // в «О себе» — адрес берём из SITE.telegram, а не дублируем в разметке.
+    $$('[data-site-link]').forEach(function (n) {
+      var v = S[n.getAttribute('data-site-link')];
+      if (v) n.setAttribute('href', v);
     });
   }
 
@@ -1006,30 +1012,6 @@
     secs.forEach(function (s) { if (s) io.observe(s); });
   }
 
-  /* ---------- Тема ---------- */
-  function initTheme() {
-    var btn = $('#themeBtn');
-    if (!btn) return;
-
-    // Тема могла приехать из localStorage ещё до отрисовки (inline-скрипт в <head>),
-    // поэтому цвет адресной строки синхронизируем сразу, а не только по клику.
-    function syncMeta() {
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) {
-        meta.setAttribute('content',
-          document.documentElement.getAttribute('data-theme') === 'light' ? '#d7d9dd' : '#08090c');
-      }
-    }
-    syncMeta();
-
-    btn.addEventListener('click', function () {
-      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
-      syncMeta();
-    });
-  }
-
   /* ---------- Прогресс, появление ---------- */
   function initChrome() {
     // Шапка в разметке - header.hdr#top. Раньше здесь стоял $('#hdr'), такого id нет,
@@ -1067,6 +1049,138 @@
     targets.forEach(function (n) { ro.observe(n); });
   }
 
+  /* ---------- Печатная машинка в hero ---------- */
+  // Сценарий: набирается «AI / Engineer /», затем в строке роли печатается
+  // «Vibeco», автор «передумывает» — текст стирается по буквам до пустого,
+  // и только потом набирается «AI-First Developer». Курсор-блок едет за
+  // последней набранной буквой, в паузах мигает, в конце остаётся мигать.
+  //
+  // Разметка остаётся прежней: буквы — спаны внутри .tw-w (слово целиком, чтобы
+  // перенос строки не рвал слова), пробелы и <br> на месте. «Vibeco» живёт
+  // отдельным скрытым <p class="hero__vibe"> (position:absolute поверх строки
+  // роли), поэтому .hero__role.textContent чист и равен SITE.role. Без JS и при
+  // ошибке всё статично: vibe скрыт атрибутом hidden, финальный текст на месте.
+  //
+  // prefers-reduced-motion здесь намеренно не проверяется: панель предпросмотра
+  // WorkBuddy (Electron) отдаёт reduce, и печать с кареткой в ней пропадали.
+  // Анимации для .tw-* в reduced-motion возвращены в style.css.
+  function initTypewriter() {
+    var host = $('[data-typewriter]');
+    if (!host || !$('h1', host)) return;
+
+    var caret = el('span', 'tw-caret');
+    caret.setAttribute('aria-hidden', 'true');
+    var h1 = $('h1', host);
+    var role = $('.hero__role', host);
+    var vibe = $('.hero__vibe', host);
+
+    // Текстовые узлы блока -> слова .tw-w и буквы .tw-ch; возвращает буквы по порядку.
+    function splitBlock(block) {
+      if (!block) return [];
+      var chars = [];
+      var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var word = el('span', 'tw-w');
+          for (var i = 0; i < part.length; i++) {
+            var ch = el('span', 'tw-ch', part.charAt(i));
+            word.appendChild(ch);
+            chars.push(ch);
+          }
+          frag.appendChild(word);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      return chars;
+    }
+
+    var h1Chars, roleChars, vibeChars;
+    try {
+      h1Chars = splitBlock(h1);
+      roleChars = splitBlock(role);
+      vibeChars = splitBlock(vibe);
+    } catch (e) {
+      // Если разбивка сорвалась на середине — показываем всё, что успели спрятать.
+      $$('.tw-ch', host).forEach(function (c) { c.classList.add('is-on'); });
+      return;
+    }
+    if (!h1Chars.length) return;
+
+    // Очередь шагов: { wait, fn }. wait — пауза перед шагом, fn — что сделать.
+    var steps = [];
+    function step(wait, fn) { steps.push({ wait: wait, fn: fn || function () {} }); }
+    function typeStep(ch, wait) {
+      step(wait, function () {
+        ch.classList.add('is-on');
+        ch.parentNode.insertBefore(caret, ch.nextSibling);
+        caret.classList.add('is-solid');
+      });
+    }
+    function eraseStep(ch, wait) {
+      step(wait, function () {
+        ch.classList.remove('is-on');
+        ch.parentNode.insertBefore(caret, ch);   // курсор встаёт на место стёртой буквы
+        caret.classList.add('is-solid');
+      });
+    }
+    function typeLine(chars, base, jitter) {
+      chars.forEach(function (ch) {
+        var d = base + Math.random() * jitter;
+        if (ch.textContent === ' ') d += 45;     // пробел — короткая пауза
+        typeStep(ch, d);
+      });
+    }
+
+    // 1. Заголовок: «AI» -> «Engineer /».
+    typeStep(h1Chars[0], 280);
+    h1Chars.slice(1).forEach(function (ch) {
+      var d = 58 + Math.random() * 20;
+      if (ch.textContent === ' ') d += 55;
+      if (ch.textContent === '/') d += 90;      // после «/» — вдох
+      typeStep(ch, d);
+    });
+
+    if (vibeChars.length && roleChars.length) {
+      // 2. «Vibeco» в строке роли (поверх невидимой финальной строки).
+      step(320, function () {
+        vibe.hidden = false;
+        vibeChars[0].parentNode.insertBefore(caret, vibeChars[0]);
+        caret.classList.remove('is-solid');     // курсор мигает перед первой буквой
+      });
+      typeLine(vibeChars, 46, 16);
+      // 3. Передумал: пауза с мигающим курсором, затем стираем всё до пустого.
+      step(620, function () { caret.classList.remove('is-solid'); });
+      for (var v = vibeChars.length - 1; v >= 0; v--) eraseStep(vibeChars[v], 32 + Math.random() * 12);
+      step(320, function () {
+        // Строка снова пуста: курсор в начало финальной роли, vibe прячем.
+        roleChars[0].parentNode.insertBefore(caret, roleChars[0]);
+        vibe.hidden = true;
+        caret.classList.remove('is-solid');
+      });
+      // 4. Финальная строка: «AI-First Developer».
+      typeLine(roleChars, 32, 16);
+    } else {
+      // Разметка без vibe: печатаем роль как раньше.
+      step(320);
+      typeLine(roleChars, 40, 22);
+    }
+
+    // Курсор стартует перед первой буквой заголовка и мигает в ожидании.
+    h1Chars[0].parentNode.insertBefore(caret, h1Chars[0]);
+
+    function next() {
+      var s = steps.shift();
+      if (!s) { caret.classList.remove('is-solid'); return; }   // конец — курсор мигает
+      setTimeout(function () { s.fn(); next(); }, s.wait);
+    }
+    next();
+  }
+
   function init() {
     fillSite();
     renderAbout();
@@ -1077,10 +1191,10 @@
     // без data-span.
     applyFilter();
     initMenu();
-    initTheme();
     initLb();
     initDemo();
     initClips();
+    initTypewriter();
     initChrome();
   }
 

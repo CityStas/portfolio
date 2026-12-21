@@ -112,6 +112,13 @@ check('сносок «О себе»', q('#aboutTxt .about__note').length, aboutN
 const brandName = doc.querySelector('.brand span[data-site]');
 check('имя в шапке', brandName ? brandName.textContent : null, S.name);
 check('логотип-картинка в шапке', doc.querySelectorAll('.brand__mark img').length, 1);
+// Светлая тема скрыта (2026-12-22): переключателя нет, вместо него иконка
+// Telegram со ссылкой из данных — тем же адресом, что в «О себе».
+check('переключателя темы нет', q('#themeBtn').length, 0);
+const hdrTg = doc.querySelector('.hdr__act a[data-site-link="telegram"]');
+check('Telegram в шапке: адрес из данных', hdrTg && hdrTg.getAttribute('href'), S.telegram);
+check('Telegram в шапке: иконка', hdrTg && hdrTg.querySelectorAll('svg').length, 1);
+check('Telegram в шапке: новая вкладка', hdrTg && hdrTg.getAttribute('target'), '_blank');
 
 // Фильтры по тематике вернулись 2026-10-01 — уже не как отдельная секция,
 // а чипами справа от заголовка «Проекты». Набор чипов считается из данных:

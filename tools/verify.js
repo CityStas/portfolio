@@ -36,7 +36,8 @@ function check(name, got, expected) {
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--hide-scrollbars'] });
 
-  for (const theme of ['dark', 'light']) {
+  // Светлая тема скрыта (2026-12-22) — проверяем только тёмную.
+  for (const theme of ['dark']) {
     const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
 
@@ -667,21 +668,19 @@ function check(name, got, expected) {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.waitForTimeout(250);
 
-    // Тема: переключатель работает, выбор переживает перезагрузку
+    // Тема: светлая скрыта (2026-12-22) — переключателя нет, вместо него в шапке
+    // иконка Telegram со ссылкой из данных, той же, что в «О себе».
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.click('#themeBtn');
-    await page.waitForTimeout(250);
-    check('тема переключилась', await page.evaluate(() => document.documentElement.dataset.theme),
-          theme === 'dark' ? 'light' : 'dark');
-    await page.reload({ waitUntil: 'load' });
-    await page.waitForTimeout(400);
-    const persisted = await page.evaluate(() => {
-      try { return localStorage.getItem('theme'); } catch (e) { return 'localStorage недоступен'; }
+    check('переключателя темы нет', await page.locator('#themeBtn').count(), 0);
+    const tg = await page.evaluate(() => {
+      const a = document.querySelector('.hdr__act a[data-site-link="telegram"]');
+      return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'),
+                   svg: !!a.querySelector('svg'), site: window.SITE.telegram } : null;
     });
-    console.log('     (после перезагрузки в localStorage: ' + persisted + ')');
-    if (persisted === 'localStorage недоступен') {
-      console.log('     ВНИМАНИЕ: на file:// Chrome не даёт localStorage — выбор темы не переживёт перезагрузку. На хостинге работает.');
-    }
+    check('Telegram в шапке: адрес из данных', tg && tg.href, tg && tg.site);
+    check('Telegram в шапке: новая вкладка', tg && tg.target, '_blank');
+    check('Telegram в шапке: иконка', tg && tg.svg, true);
+    check('тема всегда тёмная', await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 
     if (errs.length) { bad++; console.log('ОШИБКИ:\n  ' + errs.join('\n  ')); }
     else console.log('OK   ошибок в консоли нет');

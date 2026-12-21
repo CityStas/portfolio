@@ -23,14 +23,9 @@
 <link rel="preload" as="image" href="assets/img/projects/hcai-main.webp">
 <link rel="preload" as="image" href="assets/img/projects/dedspace.webp">
 <link rel="stylesheet" href="assets/fonts/handjet.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<script>
-  // Тему ставим до первой отрисовки, иначе мигает светлым.
-  try {
-    var t = localStorage.getItem('theme');
-    if (t) document.documentElement.setAttribute('data-theme', t);
-  } catch (e) {}
-</script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261222g">
+<!-- Светлая тема скрыта: сайт всегда тёмный, переключателя нет (2026-12-22). -->
+</head>
 <!-- ai-lab-ui-refresh.css из 19241a8 намеренно не подключён: слой красит карточки
      в белый полупрозрачный градиент с белой рамкой, а на светлой теме это даёт
      невидимые карточки (замер: background rgba(0,0,0,0), border rgba(255,255,255,.09)
@@ -43,11 +38,11 @@
 <header class="hdr" id="top"><div class="wrap hdr__in">
   <a class="brand" href="https://dvodev.space/" aria-label="На главную"><span class="brand__mark"><img src="assets/img/logo.png" alt="" width="30" height="30"></span><span data-site="name">Дмитрий О.</span></a>
   <nav class="nav" id="navMenu" aria-label="Разделы сайта" hidden><a href="#projects"><b>01</b>Проекты</a><a href="#about"><b>02</b>О себе</a></nav>
-  <div class="hdr__act"><button class="iconbtn" id="themeBtn" type="button" aria-label="Переключить тему"><span>◐</span></button><button class="menu-btn" id="logoBtn" type="button" aria-label="Меню">MENU</button></div>
+  <div class="hdr__act"><a class="iconbtn iconbtn--tg" data-site-link="telegram" href="https://t.me/citystas" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></a><button class="menu-btn" id="logoBtn" type="button" aria-label="Меню">MENU</button></div>
 </div></header>
 <main id="main">
 <section class="hero"><div class="wrap hero__grid">
-  <div class="hero__copy reveal"><h1>AI<br><em>Engineer /</em></h1><p class="hero__role">AI-First <em>Developer</em></p></div>
+  <div class="hero__copy" data-typewriter><h1>AI<br><em>Engineer /</em></h1><div class="hero__roles"><p class="hero__role">AI-First <em>Developer</em></p><p class="hero__vibe" aria-hidden="true" hidden>Vibeco</p></div></div>
 </div></section>
 <section class="projects sec" id="projects"><div class="wrap">
   <div class="section-head reveal"><div><span class="section-num">01</span><h2>Проекты</h2></div></div>
@@ -59,5 +54,5 @@
 <footer class="ftr"><div class="wrap ftr__in"><span>© <span id="year">2026</span> Дмитрий О.</span><button class="totop" id="totop" type="button">↑ TOP</button></div></footer>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр проекта" hidden><div class="lb__back" data-lb-close></div><button class="lb__x" type="button" aria-label="Закрыть" data-lb-close>×</button><button class="lb__nav lb__nav--prev" type="button" aria-label="Предыдущий проект" id="lbPrev">←</button><button class="lb__nav lb__nav--next" type="button" aria-label="Следующий проект" id="lbNext">→</button><figure class="lb__fig"><div class="lb__media"><img id="lbImg" alt=""><video id="lbVid" hidden muted loop playsinline controls></video></div><div class="lb__shots" id="lbShots" hidden></div><figcaption class="lb__cap"><div><span class="lb__label">PROJECT / PREVIEW</span><h3 id="lbTitle"></h3><p id="lbDesc"></p></div><a class="btn btn--primary lb__go" id="lbGo" href="#" target="_blank" rel="noopener"><span id="lbGoTxt">Открыть</span> ↗</a></figcaption></figure></div>
 <div class="demo" id="demo" role="dialog" aria-modal="true" aria-label="Демо проекта" hidden><div class="demo__back" data-demo-close></div><div class="demo__ui"><span class="demo__name" id="demoTitle"></span><a class="demo__ext" id="demoExt" href="#" target="_blank" rel="noopener">Открыть ↗</a><button class="demo__x" type="button" aria-label="Закрыть" data-demo-close>×</button></div><div class="demo__mon" id="demoMon"><div class="demo__bezel"><div class="demo__screen" id="demoScreen"><p class="demo__fail" id="demoFail" hidden>Демо не загрузилось. <a id="demoFailLink" href="#" target="_blank">Открыть в новой вкладке</a>.</p></div><span class="demo__led"></span></div><div class="demo__stand"></div></div></div>
-<script src="assets/data/projects.js?v=20261217a"></script><script src="assets/js/app.js?v=20261217a"></script>
+<script src="assets/data/projects.js?v=20261217a"></script><script src="assets/js/app.js?v=20261222d"></script>
 </body></html>
