@@ -680,6 +680,19 @@ function check(name, got, expected) {
     check('Telegram в шапке: адрес из данных', tg && tg.href, tg && tg.site);
     check('Telegram в шапке: новая вкладка', tg && tg.target, '_blank');
     check('Telegram в шапке: иконка', tg && tg.svg, true);
+    const gh = await page.evaluate(() => {
+      const a = document.querySelector('.hdr__act a[data-site-link="github"]');
+      const tgEl = document.querySelector('.hdr__act a[data-site-link="telegram"]');
+      if (!a) return null;
+      const r = a.getBoundingClientRect(), t = tgEl ? tgEl.getBoundingClientRect() : null;
+      return { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'),
+               svg: !!a.querySelector('svg'), after: !!(t && t.right <= r.left + 1 && Math.abs(t.top - r.top) < 2),
+               w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    check('GitHub в шапке: адрес', gh && gh.href, 'https://github.com/CityStas');
+    check('GitHub в шапке: новая вкладка', gh && gh.target, '_blank');
+    check('GitHub в шапке: иконка', gh && gh.svg, true);
+    check('GitHub в шапке: правее Telegram в одну линию', gh && gh.after, true);
     check('тема всегда тёмная', await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 
     if (errs.length) { bad++; console.log('ОШИБКИ:\n  ' + errs.join('\n  ')); }

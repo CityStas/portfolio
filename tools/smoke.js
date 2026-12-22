@@ -119,6 +119,12 @@ const hdrTg = doc.querySelector('.hdr__act a[data-site-link="telegram"]');
 check('Telegram в шапке: адрес из данных', hdrTg && hdrTg.getAttribute('href'), S.telegram);
 check('Telegram в шапке: иконка', hdrTg && hdrTg.querySelectorAll('svg').length, 1);
 check('Telegram в шапке: новая вкладка', hdrTg && hdrTg.getAttribute('target'), '_blank');
+// GitHub в шапке — сразу после Telegram, адрес профиля, контурная иконка.
+const hdrGh = doc.querySelector('.hdr__act a[data-site-link="github"]');
+check('GitHub в шапке: после Telegram', !!(hdrGh && hdrTg && hdrTg.nextElementSibling === hdrGh), true);
+check('GitHub в шапке: адрес', hdrGh && hdrGh.getAttribute('href'), 'https://github.com/CityStas');
+check('GitHub в шапке: иконка', hdrGh && hdrGh.querySelectorAll('svg').length, 1);
+check('GitHub в шапке: новая вкладка', hdrGh && hdrGh.getAttribute('target'), '_blank');
 
 // Фильтры по тематике вернулись 2026-10-01 — уже не как отдельная секция,
 // а чипами справа от заголовка «Проекты». Набор чипов считается из данных:
