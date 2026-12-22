@@ -1182,6 +1182,25 @@
     next();
   }
 
+  // После полной загрузки страницы догружаем постеры всех карточек, включая
+  // скрытые в других чипах: loading="lazy" у них срабатывает только в момент
+  // показа, и переключение чипа/скролл ловили пустые места. Постеры небольшие
+  // (суммарно ~0.5 МБ) и оседают в кэше (GitHub Pages max-age=600), зато чипы
+  // открываются мгновенно. Запускаем после load, чтобы не отбирать канал у
+  // CSS/шрифтов/первого экрана.
+  function prefetchPosters() {
+    if (typeof Image === 'undefined') return;
+    var seen = {};
+    P.forEach(function (p) {
+      var u = p.clipPoster || p.shot || shotPoster(shotsOf(p)[0]);
+      if (!u || seen[u]) return;
+      seen[u] = 1;
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+    });
+  }
+
   function init() {
     fillSite();
     renderAbout();
@@ -1197,6 +1216,8 @@
     initClips();
     initTypewriter();
     initChrome();
+    if (document.readyState === 'complete') setTimeout(prefetchPosters, 0);
+    else window.addEventListener('load', function () { setTimeout(prefetchPosters, 0); }, { once: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

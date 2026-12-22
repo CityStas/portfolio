@@ -245,13 +245,13 @@ window.PROJECTS = [
     shot: 'assets/img/projects/hcai-robo-pre.webp',
     shotOpen: 1,
     shots: [
-      'assets/img/projects/hcai-splash.webp',
+      'assets/img/projects/hcai-splash.webp?v=20261222a',
       'assets/img/projects/hcai-robo.webp',
       { clip: 'assets/media/hcai-robo.mp4', webm: 'assets/media/hcai-robo.webm',
         poster: 'assets/img/projects/hcai-robo.webp' },
-      'assets/img/projects/hcai-app.webp',
+      'assets/img/projects/hcai-app.webp?v=20261222a',
       { clip: 'assets/media/hcai.mp4', webm: 'assets/media/hcai.webm',
-        poster: 'assets/img/projects/hcai-app.webp' }
+        poster: 'assets/img/projects/hcai-app.webp?v=20261222a' }
     ],
     links: { repo: 'https://github.com/CityStas/hc_local_ai_image_3D' }
     
@@ -287,7 +287,7 @@ window.PROJECTS = [
     // 2026-11-16: широкая половина пары с Dubbed (7 вместо 5), раньше она была
     // у правой карточки. В парах 6/6 флаг ничего не делает.
     wide: true,
-    shot: 'assets/img/projects/rustore.webp?v=20261116d',
+    shot: 'assets/img/projects/rustore.webp?v=20261222a',
     shotPos: '50% 0%',
     links: {
       demo: 'https://www.rustore.ru/catalog/app/com.orfree.app',
@@ -359,7 +359,7 @@ window.PROJECTS = [
     // под три движка, сгенерированные локально одной связкой. Снимок
     // интерфейса здесь хуже: среда состоит из консольных лаунчеров и MCP,
     // смотреть нечего.
-    shot: 'assets/img/projects/3gs-lineup.webp',
+    shot: 'assets/img/projects/3gs-lineup.webp?v=20261222a',
     links: { repo: 'https://github.com/CityStas/3GR-Master' }
   },
 
@@ -375,7 +375,7 @@ window.PROJECTS = [
     tags: ['Godot 4', 'GDScript', '2D', 'Web'],
     year: '2026',
     status: 'live',
-    shot: 'assets/img/projects/dedspace.webp',
+    shot: 'assets/img/projects/dedspace.webp?v=20261222a',
     // Кадр 1920x1080 - ровно 16:9, рамка карточки совпадает с ним без остатка.
     shotAspect: 1920 / 1080,
     links: { demo: '/games/deddemo/', demoLabel: 'Demo', demoEmbed: true, repo: '' }
@@ -506,7 +506,7 @@ window.PROJECTS = [
     // На карточке играет клип: жест видно только в движении, кадр его не передаёт.
     // Просмотр открывает тот же клип с управлением - галерею кадров ставить
     // нельзя, при clip лайтбокс показывает видео, а полоска осталась бы мёртвой.
-    shot: 'assets/img/projects/vdie.webp',
+    shot: 'assets/img/projects/vdie.webp?v=20261222a',
     clip: 'assets/media/vdie.mp4',
     clipWebm: 'assets/media/vdie.webm',
     links: { repo: 'https://github.com/CityStas/vdie' }
