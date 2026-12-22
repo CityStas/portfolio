@@ -80,7 +80,7 @@ function check(name, got, expected) {
     const data = await page.evaluate(() => ({
       role: window.SITE.role,
       count: window.PROJECTS.length,
-      // Карточки, видимые в «Все»: hiddenInAll живут только в своём чипе.
+      // Карточки, видимые в «Топ»: hiddenInAll живут только в своём чипе.
       visible: window.PROJECTS.filter(p => !p.hiddenInAll).length,
       // Только проекты с демо-ссылкой: главная кнопка есть лишь у них, и список
       // подписей должен совпадать с тем, что реально нашлось на странице.
@@ -265,7 +265,7 @@ function check(name, got, expected) {
       .filter(p => (p.themes && p.themes.length ? p.themes : [p.kind]).indexOf(x) !== -1).length, t);
 
     await page.evaluate(() => window.scrollTo(0, 0));
-    check('чипов-фильтров (+ «Все»)', await page.locator('#filters .fchip').count(), themes.length + 1);
+    check('чипов-фильтров (+ «Топ»)', await page.locator('#filters .fchip').count(), themes.length + 1);
     check('видны все карточки', await page.locator('#grid .card:visible').count(), data.visible);
 
     // Порядок чипов фиксирован списком THEME_ORDER в данных, а не порядком
@@ -275,7 +275,7 @@ function check(name, got, expected) {
     check('порядок чипов',
           (await page.evaluate(() => Array.from(document.querySelectorAll('#filters .fchip'))
             .map(b => b.textContent.trim()))).join(' / '),
-          'Все / AI-проекты / Игры / Сайты / Инструменты');
+          'Топ / AI-проекты / Игры / Сайты / Инструменты');
 
     // Чип ищем по подписи темы, а не по индексу: порядок чипов задаёт
     // THEME_ORDER, и он не обязан совпадать с порядком тем в данных.
@@ -294,7 +294,7 @@ function check(name, got, expected) {
           await page.locator('#grid .card:visible').count(), await themed(themes[0]));
     check('выбранный чип помечен',
           await page.locator('#filters .fchip').nth(chipIdx).getAttribute('aria-pressed'), 'true');
-    check('чип «Все» снят',
+    check('чип «Топ» снят',
           await page.locator('#filters .fchip').first().getAttribute('aria-pressed'), 'false');
 
     // Мультитема: проект из themes[] обязан находиться в каждом своём чипе.
@@ -321,14 +321,17 @@ function check(name, got, expected) {
     check('сброс фильтра показывает все карточки',
           await page.locator('#grid .card:visible').count(), data.visible);
 
-    // hiddenInAll: карточки скрыты с главной, но видны в своём чипе.
-    await page.locator('#filters .fchip', { hasText: 'Игры' }).click();
-    await page.waitForTimeout(250);
-    const gamesSeen = await page.evaluate(() => Array.from(document.querySelectorAll('#grid .card'))
-      .filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim()));
-    const hiddenGames = await page.evaluate(() => window.PROJECTS.filter(p => p.hiddenInAll).map(p => p.title));
-    for (const t of hiddenGames) {
-      check('«' + t + '» виден в «Игры»', gamesSeen.indexOf(t) !== -1, true);
+    // hiddenInAll: карточки скрыты с главной («Топ»), но видны в каждом своём чипе.
+    const hiddenProj = await page.evaluate(() => window.PROJECTS.filter(p => p.hiddenInAll)
+      .map(p => ({ title: p.title, themes: (p.themes && p.themes.length ? p.themes : [p.kind]) })));
+    for (const hp of hiddenProj) {
+      for (const t of hp.themes) {
+        await page.locator('#filters .fchip', { hasText: THEME_LABEL[t] || t }).click();
+        await page.waitForTimeout(250);
+        const seen = await page.evaluate(() => Array.from(document.querySelectorAll('#grid .card'))
+          .filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim()));
+        check('«' + hp.title + '» виден в «' + (THEME_LABEL[t] || t) + '»', seen.indexOf(hp.title) !== -1, true);
+      }
     }
     await page.locator('#filters .fchip').first().click();
     await page.waitForTimeout(250);

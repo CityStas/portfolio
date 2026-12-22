@@ -135,10 +135,10 @@ P.forEach(p => (p.themes && p.themes.length ? p.themes : [p.kind]).forEach(t => 
 }));
 const themesOfP = p => (p.themes && p.themes.length ? p.themes : [p.kind]);
 const chips = q('#filters .fchip');
-check('чипов-фильтров (+ «Все»)', chips.length, themes.length + 1);
-check('первый чип — «Все»', chips[0] && chips[0].textContent, 'Все');
-check('«Все» включён по умолчанию', chips[0] && chips[0].classList.contains('is-on'), true);
-// hiddenInAll: карточка не на главной сетке «Все», а только в своём чипе.
+check('чипов-фильтров (+ «Топ»)', chips.length, themes.length + 1);
+check('первый чип — «Топ»', chips[0] && chips[0].textContent, 'Топ');
+check('«Топ» включён по умолчанию', chips[0] && chips[0].classList.contains('is-on'), true);
+// hiddenInAll: карточка не на главной сетке «Топ», а только в своём чипе.
 const inAll = P.filter(p => !p.hiddenInAll).length;
 check('по умолчанию видны все карточки', q('#grid .card').filter(c => !c.hidden).length, inAll);
 
@@ -181,7 +181,7 @@ check('фильтр: видны только карточки темы',
   q('#grid .card').filter(c => !c.hidden).length,
   P.filter(p => themesOfP(p).indexOf(tName) !== -1).length);
 check('фильтр: выбранный чип помечен', tChip.getAttribute('aria-pressed'), 'true');
-check('фильтр: «Все» снят', chips[0].getAttribute('aria-pressed'), 'false');
+check('фильтр: «Топ» снят', chips[0].getAttribute('aria-pressed'), 'false');
 click(chips[0]);
 check('фильтр сброшен: видны все карточки', q('#grid .card').filter(c => !c.hidden).length, inAll);
 
@@ -189,17 +189,18 @@ check('фильтр сброшен: видны все карточки', q('#gri
 // флагман переезжает наверх, а «AI-проекты» обязаны остаться первым чипом.
 // Литерал здесь намеренно — это решение о продукте, а не производная от данных.
 check('порядок чипов', chips.map(c => c.textContent).join(' / '),
-  'Все / AI-проекты / Игры / Сайты / Инструменты');
+  'Топ / AI-проекты / Игры / Сайты / Инструменты');
 
-// hiddenInAll: скрытые с главной игры обязаны быть видны в чипе «Игры».
-const gamesChip = chipOf('Игра');
-click(gamesChip);
-const gamesSeen = q('#grid .card').filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim());
-const gamesExpected = P.filter(p => themesOfP(p).indexOf('Игра') !== -1).length;
-check('чип «Игры»: видны все карточки темы', gamesSeen.length, gamesExpected);
+// hiddenInAll: скрытые с главной карточки обязаны быть видны в каждом своём
+// тематическом чипе (Bubble Peaks 3D и LILCRAFT 3D — «Игры», VDIE — «Инструменты»).
+const mainSeen = q('#grid .card').filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim());
 P.filter(p => p.hiddenInAll).forEach(p => {
-  check('«' + p.title + '» виден в «Игры» и скрыт на главной',
-    gamesSeen.indexOf(p.title) !== -1, true);
+  check('«' + p.title + '» скрыт на главной («Топ»)', mainSeen.indexOf(p.title) === -1, true);
+  themesOfP(p).forEach(t => {
+    click(chipOf(t));
+    const seen = q('#grid .card').filter(c => !c.hidden).map(c => c.querySelector('.card__t').textContent.trim());
+    check('«' + p.title + '» виден в «' + (THEME_LABEL[t] || t) + '»', seen.indexOf(p.title) !== -1, true);
+  });
 });
 click(chips[0]);
 
