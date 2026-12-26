@@ -1,75 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="../assets/fonts/handjet.css">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    width: 1200px; height: 630px; overflow: hidden; position: relative;
-    background: #08090c; color: #eef2f7;
-    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
+  @font-face{font-family:HandJet;src:url('../assets/fonts/handjet-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    width:1200px;height:630px;overflow:hidden;position:relative;
+    background:#08090d;color:#f1f3f2;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   }
-  .glow { position: absolute; border-radius: 50%; filter: blur(80px); }
-  .g1 { width: 620px; height: 620px; left: -140px; top: -240px; background: radial-gradient(circle, rgba(124,156,255,.55), transparent 68%); }
-  .g2 { width: 520px; height: 520px; right: -120px; top: -140px; background: radial-gradient(circle, rgba(185,140,255,.5), transparent 68%); }
-  .g3 { width: 460px; height: 460px; left: 46%; bottom: -260px; background: radial-gradient(circle, rgba(110,231,215,.38), transparent 68%); }
-  .grid {
-    position: absolute; inset: 0; opacity: .5;
-    background-image:
-      linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
-    background-size: 68px 68px;
-    -webkit-mask-image: radial-gradient(110% 90% at 50% 0%, #000 20%, transparent 78%);
-    mask-image: radial-gradient(110% 90% at 50% 0%, #000 20%, transparent 78%);
+  /* grid + glow background like the site hero */
+  .bg{position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(circle at 16% 86%, rgba(94,242,214,.16), transparent 34%),
+      radial-gradient(circle at 88% 10%, rgba(154,124,255,.14), transparent 32%);
   }
-  .in { position: relative; z-index: 2; padding: 62px 72px; height: 100%; display: flex; flex-direction: column; }
-
-  .name { display: flex; align-items: center; gap: 22px; margin: 0 0 8px; }
-  .mark {
-    width: 88px; height: 88px; flex: none; border-radius: 50%; object-fit: cover;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 0 40px -8px rgba(124,156,255,.8);
-  }
-  h1 {
-    font-family: 'Handjet', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    font-size: 104px; line-height: 1; letter-spacing: .045em; font-weight: 600;
-    background: linear-gradient(180deg, #eef2f7 32%, #7f8797);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .role { font-size: 25px; font-weight: 550; letter-spacing: -.015em; color: #6ee7d7; }
-  .lead { margin-top: 16px; max-width: 66ch; font-size: 18px; color: #97a3b4; }
-
-  .shots { margin-top: auto; display: flex; gap: 14px; }
-  .shots img {
-    flex: 1; height: 168px; object-fit: cover; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,.12);
-  }
-  .foot {
-    margin-top: 20px; display: flex; justify-content: space-between; align-items: center;
-    font: 500 15px/1 ui-monospace, Consolas, monospace; color: #6b7686;
-  }
+  .bg:before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+    background-size:60px 60px;
+    -webkit-mask-image:linear-gradient(to bottom,black,transparent 92%);
+    mask-image:linear-gradient(to bottom,black,transparent 92%);
+    opacity:.5}
+  .wrap{position:relative;z-index:1;height:100%;padding:54px 60px 44px;display:flex;flex-direction:column;justify-content:center}
+  .top{display:flex;align-items:center;gap:20px}
+  .logo{width:70px;height:70px;border-radius:50%;overflow:hidden;border:1px solid rgba(255,255,255,.22);
+    background:#101218;flex:none;display:grid;place-items:center}
+  .logo img{width:100%;height:100%;object-fit:cover}
+  .name{font-family:HandJet,monospace;font-weight:800;font-size:50px;line-height:.94;letter-spacing:-.03em}
+  .role{margin-top:6px;font-size:19px;font-weight:600;letter-spacing:-.01em;color:#5ef2d6}
+  .desc{margin-top:20px;max-width:760px;font-size:16px;line-height:1.55;color:#aab1bd}
+  .cards{margin-top:30px;display:flex;gap:14px}
+  .cell{flex:1;min-width:0}
+  .thumb{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
+    background:#0a0c11;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .lab{margin-top:9px;font-size:12px;letter-spacing:.04em;color:#dfe3e8;font-weight:600}
+  .foot{margin-top:22px;display:flex;align-items:center;justify-content:space-between;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:16px}
+  .foot .pf{font-family:HandJet,monospace;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#b8ff5a}
+  .foot .tags{font-size:12px;letter-spacing:.08em;color:#9299a6}
 </style>
-<link rel="stylesheet" href="../ai-lab-ui-refresh.css">
 </head>
 <body>
-  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
-  <div class="grid"></div>
-
-  <div class="in">
-    <div class="name">
-      <img class="mark" src="../assets/img/logo.png" alt="">
-      <h1>Дмитрий О.</h1>
+  <div class="bg"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><img src="../assets/img/logo.png" alt=""></div>
+      <div>
+        <div class="name">Дмитрий О.</div>
+        <div class="role">AI-First Developer</div>
+      </div>
     </div>
-    <div class="role">AI-Native Developer / AI Full-Stack Engineer</div>
-    <p class="lead">AI-продукты полного цикла: исследование моделей, прототип, backend, деплой. Отдельно - свои игры на Godot и three.js.</p>
-
-    <div class="shots">
-      <img src="../assets/img/projects/dedspace.webp" alt="">
-      <img src="../assets/img/projects/dubbed.webp" alt="">
-      <img src="../assets/img/projects/lilcraft.webp" alt="">
+    <p class="desc">AI-продукты, инструменты и игры на Godot/three.js - от прототипа до деплоя.</p>
+    <div class="cards">
+      <div class="cell"><div class="thumb"><img src="../assets/img/projects/3gs-lineup.webp" alt=""></div><div class="lab">3GR Master</div></div>
+      <div class="cell"><div class="thumb"><img src="../assets/img/projects/amalia-new.webp" alt=""></div><div class="lab">Amalia</div></div>
+      <div class="cell"><div class="thumb"><img src="../assets/img/projects/dedspace.webp" alt=""></div><div class="lab">DedSpace 2D</div></div>
+      <div class="cell"><div class="thumb"><img src="../assets/img/projects/hcai-main.webp" alt=""></div><div class="lab">HC AI</div></div>
+      <div class="cell"><div class="thumb"><img src="../assets/img/projects/dubbed.webp" alt=""></div><div class="lab">Dubbed</div></div>
     </div>
-    <div class="foot"><span>портфолио</span><span>Godot · three.js · LLM</span></div>
+    <div class="foot">
+      <span class="pf">портфолио</span>
+      <span class="tags">Godot · three.js · LLM</span>
+    </div>
   </div>
 </body>
 </html>
